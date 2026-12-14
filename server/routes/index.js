@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const { body, query, param } = require('express-validator');
 const validate = require('../middleware/validate');
+const requireAdmin = require('../middleware/admin');
 const resources = require('../controllers/resources');
 const bookings = require('../controllers/bookings');
 
@@ -18,7 +19,7 @@ const objectId = (chain, msg) => str(chain, msg).isMongoId().withMessage(msg);
 const minute = 'Must be whole minutes from midnight (0-1440)';
 
 router.get('/resources', resources.list);
-router.post('/resources', resources.create);
+router.post('/resources', requireAdmin, resources.create);
 
 router.get('/schedule', date(query('date')), validate, bookings.schedule);
 

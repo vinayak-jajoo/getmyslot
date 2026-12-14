@@ -15,6 +15,10 @@ if (!dbName.endsWith('_test')) throw new Error(`Refusing to run API tests agains
 
 const DAY = '2099-01-05'; // far future: never "in the past", whatever the clock says
 
+// The tests use their own key, whatever .env says; requireAdmin reads it per request.
+process.env.ADMIN_KEY = 'test-admin-key';
+const admin = (key = process.env.ADMIN_KEY) => request(app).post('/api/resources').set('x-admin-key', key);
+
 beforeAll(async () => {
   await connect(MONGO_URI_TEST);
   // Start clean even if a previous run was killed before afterAll. deleteMany, not
@@ -27,41 +31,64 @@ afterAll(async () => {
   await mongoose.disconnect();
 });
 
+describe('POST /api/resources admin key', () => {
+  const room = { name: 'Key Room', type: 'room', capacity: 2 };
+
+  test('201 with the admin key', async () => {
+    expect((await admin().send(room)).status).toBe(201);
+  });
+
+  test('401 without the key, and nothing is created', async () => {
+    const res = await request(app).post('/api/resources').send({ ...room, name: 'No Key Room' });
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: 'Admin key required' });
+    expect(await Resource.exists({ name: 'No Key Room' })).toBeNull();
+  });
+
+  test('401 with a wrong key', async () => {
+    const res = await admin('wrong-key').send({ ...room, name: 'Wrong Key Room' });
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: 'Admin key required' });
+  });
+
+  afterAll(() => Resource.deleteMany({ name: room.name }));
+});
+
 describe('resources', () => {
   test('POST creates a resource with default hours', async () => {
-    const res = await request(app).post('/api/resources').send({ name: 'Alpha Room', type: 'room', capacity: 6 });
+    const res = await admin().send({ name: 'Alpha Room', type: 'room', capacity: 6 });
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({ name: 'Alpha Room', type: 'room', capacity: 6, openMinute: 540, closeMinute: 1080 });
     expect(res.body._id).toEqual(expect.any(String));
   });
 
   test('POST returns per-field errors', async () => {
-    const res = await request(app).post('/api/resources').send({ name: '', type: 'office', capacity: 0 });
+    const res = await admin().send({ name: '', type: 'office', capacity: 0 });
     expect(res.status).toBe(400);
     expect(res.body.error).toEqual(expect.any(String));
     expect(Object.keys(res.body.details).sort()).toEqual(['capacity', 'name', 'type']);
   });
 
   test('POST rejects a fractional capacity', async () => {
-    const res = await request(app).post('/api/resources').send({ name: 'Frac', type: 'lab', capacity: 2.5 });
+    const res = await admin().send({ name: 'Frac', type: 'lab', capacity: 2.5 });
     expect(res.status).toBe(400);
     expect(res.body.details).toHaveProperty('capacity');
   });
 
   test('POST rejects closing at or before opening', async () => {
-    const res = await request(app).post('/api/resources').send({ name: 'Backwards', type: 'room', capacity: 4, openMinute: 1000, closeMinute: 600 });
+    const res = await admin().send({ name: 'Backwards', type: 'room', capacity: 4, openMinute: 1000, closeMinute: 600 });
     expect(res.status).toBe(400);
     expect(res.body.details).toHaveProperty('closeMinute');
   });
 
   test('POST with a duplicate name is 409', async () => {
-    const res = await request(app).post('/api/resources').send({ name: 'Alpha Room', type: 'lab', capacity: 3 });
+    const res = await admin().send({ name: 'Alpha Room', type: 'lab', capacity: 3 });
     expect(res.status).toBe(409);
     expect(res.body.error).toEqual(expect.any(String));
   });
 
   test('POST with malformed JSON is 400', async () => {
-    const res = await request(app).post('/api/resources').set('Content-Type', 'application/json').send('{"name":');
+    const res = await admin().set('Content-Type', 'application/json').send('{"name":');
     expect(res.status).toBe(400);
     expect(res.body.error).toEqual(expect.any(String));
   });
@@ -108,7 +135,7 @@ describe('bookings', () => {
   const book = (overrides) => request(app).post('/api/bookings').send({ resourceId: room._id, ...valid, ...overrides });
 
   beforeAll(async () => {
-    room = (await request(app).post('/api/resources').send({ name: 'Booking Room', type: 'room', capacity: 4 })).body;
+    room = (await admin().send({ name: 'Booking Room', type: 'room', capacity: 4 })).body;
   });
 
   describe('POST /api/bookings', () => {
@@ -274,7 +301,7 @@ describe('concurrency (no transactions, standalone MongoDB)', () => {
   });
 
   beforeAll(async () => {
-    lab = (await request(app).post('/api/resources').send({ name: 'Race Lab', type: 'lab', capacity: 10 })).body;
+    lab = (await admin().send({ name: 'Race Lab', type: 'lab', capacity: 10 })).body;
   });
 
   test('10 parallel POSTs for the same slot: exactly one 201 and nine 409', async () => {
