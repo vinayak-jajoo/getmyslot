@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router';
 import {
-  LuChevronLeft, LuChevronRight, LuCircleCheck, LuClock, LuSearch, LuUser, LuUsers, LuX,
+  LuCircleCheck, LuClock, LuSearch, LuX,
 } from 'react-icons/lu';
 import { getSchedule } from './api.js';
 import BookingDrawer from './BookingDrawer.jsx';
 import WeekStrip from './WeekStrip.jsx';
 import {
-  DURATIONS, SLOT, addDays, daySummary, defaultMinutes, durationLabel, findSlots, fmtDate, fmtLongDate, fmtRange, fmtTime,
+  DURATIONS, SLOT, daySummary, defaultMinutes, durationLabel, findSlots, fmtDate, fmtLongDate, fmtRange, fmtTime,
   fmtWeekday, gridRange, isDate, minuteOfDay, people, roomStatus, rowCells, today,
 } from './util.js';
 
@@ -68,53 +68,17 @@ export default function Schedule() {
   const opener = useRef(null);
   const [highlight, setHighlight] = useState(null); // id of the booking just made
 
-  // A date change (e.g. the browser's Back button) closes the drawer for good,
-  // and the date box follows changes made by the buttons and history.
-  // Booking details popover: one at a time, placed from the block's on-screen box.
-  // It can be hovered (short delay before hiding); Escape, blur, scroll and resize hide it.
-  const [tip, setTip] = useState(null); // { booking, left, top | bottom }
-  const hideTimer = useRef(null);
   // Hover/focus preview of what clicking a free cell would book: { roomId, start, end }.
   const [ghost, setGhost] = useState(null);
 
+  // A date change (e.g. the browser's Back button) closes the drawer for good,
+  // and the date box follows changes made by the week strip and history.
   const dateInput = useRef(null);
   useEffect(() => {
     setDrawer(null);
-    setTip(null);
     setGhost(null);
     if (dateInput.current) dateInput.current.value = date;
   }, [date]);
-
-  const showTip = (booking, el) => {
-    clearTimeout(hideTimer.current);
-    const r = el.getBoundingClientRect();
-    const left = Math.max(8, Math.min(r.left, window.innerWidth - 248));
-    // 200px covers a 100-character title wrapping to 4 lines.
-    const fitsBelow = r.bottom + 200 <= window.innerHeight;
-    setTip({ booking, left, ...(fitsBelow ? { top: r.bottom + 4 } : { bottom: window.innerHeight - r.top + 4 }) });
-  };
-  const hideTip = () => {
-    clearTimeout(hideTimer.current);
-    setTip(null);
-  };
-  const hideTipSoon = () => {
-    clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => setTip(null), 150);
-  };
-  useEffect(() => {
-    if (!tip) return;
-    const close = () => setTip(null);
-    // Escape anywhere, so a hover-opened popover can be dismissed without moving focus (WCAG 1.4.13).
-    const onKey = (e) => e.key === 'Escape' && close();
-    window.addEventListener('scroll', close, true); // capture: also the grid's own scrolling
-    window.addEventListener('resize', close);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('scroll', close, true);
-      window.removeEventListener('resize', close);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [tip]);
 
   // The cell that opened the drawer is gone once booked: once the refreshed grid shows the
   // new booking, focus it and highlight it for 1.6 s.
@@ -257,15 +221,7 @@ export default function Schedule() {
                             tabIndex={0}
                             colSpan={cell.span}
                             className={`cell booked${hourEnd}${highlight === b.id ? ' highlight' : ''}`}
-                            onMouseEnter={(e) => showTip(b, e.currentTarget)}
-                            onMouseLeave={hideTipSoon}
-                            onFocus={(e) => {
-                              // Focus may scroll the grid; the scroll event fires before the next frame,
-                              // so placing the popover then keeps it open and measures the scrolled box.
-                              const el = e.currentTarget;
-                              requestAnimationFrame(() => el.isConnected && el === document.activeElement && showTip(b, el));
-                            }}
-                            onBlur={hideTip}
+                            aria-label={`${b.title} · ${b.name}, ${fmtRange(b.start, b.end)}, ${people(b.attendees)}`}
                           >
                             <span className="b-title">{b.title} · {b.name}</span>
                             <time className="mono">{fmtRange(b.start, b.end)}</time>
@@ -346,11 +302,10 @@ export default function Schedule() {
           <h1>{fmtWeekday(date)}</h1>
           <p className="mono date-sub">{fmtLongDate(date)}</p>
         </div>
+      </div>
+      <WeekStrip date={date} now={now} version={version} onSelect={setDate}>
         <div className="datebar">
-          <button type="button" className="btn btn-icon" aria-label="Previous day" onClick={() => setDate(addDays(date, -1))}>
-            <LuChevronLeft size={16} aria-hidden="true" />
-          </button>
-          <label className="sr-only" htmlFor="date">Date</label>
+          <label className="sr-only" htmlFor="date">Jump to date</label>
           {/* Uncontrolled: typing a year passes through values like 0002-12-14, which a
               controlled input would snap back mid-typing. */}
           <input
@@ -358,13 +313,11 @@ export default function Schedule() {
             id="date"
             type="date"
             className="date-input mono"
+            title="Jump to date"
             defaultValue={date}
             onChange={(e) => isDate(e.target.value) && setDate(e.target.value)}
             onBlur={(e) => { e.target.value = date; }}
           />
-          <button type="button" className="btn btn-icon" aria-label="Next day" onClick={() => setDate(addDays(date, 1))}>
-            <LuChevronRight size={16} aria-hidden="true" />
-          </button>
           <button
             type="button"
             className="btn"
@@ -377,8 +330,7 @@ export default function Schedule() {
             Today
           </button>
         </div>
-      </div>
-      <WeekStrip date={date} todayDate={today(now)} version={version} onSelect={setDate} />
+      </WeekStrip>
 
       <form className="finder" role="search" aria-label="Find a slot" onSubmit={(e) => e.preventDefault()}>
         <span className="finder-title with-icon"><LuSearch {...icon} />Find a slot</span>
@@ -448,21 +400,6 @@ export default function Schedule() {
         {loading ? 'Loading schedule' : !data.error && `Schedule for ${fmtDate(date)} loaded`}
       </p>
       {body}
-      {/* Visual only: the block's own text already carries every detail for screen readers. */}
-      {tip && (
-        <div
-          className="popover"
-          aria-hidden="true"
-          style={{ left: tip.left, top: tip.top, bottom: tip.bottom }}
-          onMouseEnter={() => clearTimeout(hideTimer.current)}
-          onMouseLeave={hideTipSoon}
-        >
-          <p className="pop-title">{tip.booking.title}</p>
-          <p><LuClock {...icon} /><span className="mono">{fmtRange(tip.booking.start, tip.booking.end)}</span></p>
-          <p><LuUser {...icon} />{tip.booking.name}</p>
-          <p><LuUsers {...icon} /><span>{people(tip.booking.attendees)}</span></p>
-        </div>
-      )}
       {drawerRoom && (
         <BookingDrawer
           room={drawerRoom}

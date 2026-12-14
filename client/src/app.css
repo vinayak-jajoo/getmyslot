@@ -127,9 +127,10 @@ h1 { font-size: var(--fs-28); font-weight: 600; }
 /* ---------- Schedule ---------- */
 .date-sub { margin-top: 2px; color: var(--muted); }
 
-.week { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+.week { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 24px; }
 .week-days {
-  flex: 1;
+  flex: 1 1 420px; /* narrow screens: the date controls wrap to their own line */
+  min-width: 0;
   display: grid;
   grid-template-columns: repeat(7, minmax(72px, 1fr));
   margin: 0;
@@ -161,6 +162,7 @@ h1 { font-size: var(--fs-28); font-weight: 600; }
 
 .datebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .date-input {
+  width: 9.5em;
   height: 32px;
   padding: 0 8px;
   border: 1px solid var(--ink);
@@ -301,20 +303,6 @@ h1 { font-size: var(--fs-28); font-weight: 600; }
 .b-title, .b-meta, .booked time { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .b-meta, .booked time { font-size: var(--fs-12); color: var(--muted); transition: color var(--motion); }
 .booked.highlight, .booked.highlight time, .booked.highlight .b-meta { background: var(--ink); color: var(--paper); }
-
-/* Booking details on hover/focus: fixed to the viewport so the grid's scrolling can't clip it. */
-.popover {
-  position: fixed;
-  z-index: 20;
-  width: 240px;
-  padding: 10px 12px;
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--paper);
-}
-.popover p { display: flex; align-items: center; gap: 6px; }
-.popover p + p { margin-top: 4px; }
-.popover .pop-title { font-weight: 600; overflow-wrap: anywhere; }
 
 .now-line {
   position: absolute;
