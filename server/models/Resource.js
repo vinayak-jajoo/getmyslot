@@ -5,7 +5,7 @@ const minuteOfDay = { type: Number, min: 0, max: 1440, validate: integer };
 
 const resourceSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true, unique: true },
+    name: { type: String, required: true, trim: true },
     type: { type: String, required: true, enum: ['room', 'lab'] },
     capacity: { type: Number, required: true, min: 1, validate: integer },
     openMinute: { ...minuteOfDay, default: 540 },
@@ -17,5 +17,8 @@ const resourceSchema = new mongoose.Schema(
   },
   { versionKey: false },
 );
+
+// Unique ignoring case: "seminar hall" clashes with "Seminar Hall" (strength 2 = case-insensitive).
+resourceSchema.index({ name: 1 }, { unique: true, collation: { locale: 'en', strength: 2 } });
 
 module.exports = mongoose.model('Resource', resourceSchema);

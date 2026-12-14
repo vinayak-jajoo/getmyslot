@@ -87,6 +87,17 @@ describe('resources', () => {
     expect(res.body.error).toEqual(expect.any(String));
   });
 
+  test('POST with a name differing only in case is 409', async () => {
+    try {
+      expect((await admin().send({ name: 'Huddle Room', type: 'room', capacity: 4 })).status).toBe(201);
+      const res = await admin().send({ name: 'huddle room', type: 'room', capacity: 4 });
+      expect(res.status).toBe(409);
+      expect(res.body.error).toEqual(expect.any(String));
+    } finally {
+      await Resource.deleteMany({ name: /^huddle room$/i }); // later tests expect only their own rooms
+    }
+  });
+
   test('POST with malformed JSON is 400', async () => {
     const res = await admin().set('Content-Type', 'application/json').send('{"name":');
     expect(res.status).toBe(400);
