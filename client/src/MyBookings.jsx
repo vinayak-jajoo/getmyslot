@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
+import { LuCalendarX } from 'react-icons/lu';
 import { cancelBooking, getMyBookings } from './api.js';
 import { fmtDate, fmtRange, remember, remembered } from './util.js';
 
@@ -126,7 +127,7 @@ export default function MyBookings() {
       )}
       {result.status === 'done' && result.bookings.length === 0 && (
         <div className="empty">
-          <p>No upcoming bookings</p>
+          <p className="with-icon"><LuCalendarX size={16} aria-hidden="true" />No upcoming bookings</p>
           <p><Link to="/">Open the schedule</Link></p>
         </div>
       )}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { LuX } from 'react-icons/lu';
 import { createBooking } from './api.js';
 import { durationOptions, fmtDate, fmtRange, fmtTime, remember, remembered, today, validateBooking } from './util.js';
 
@@ -13,7 +14,9 @@ const Spinner = () => (
 
 // A native modal <dialog>: the browser makes the page inert (focus stays inside) and
 // Escape closes it. Every way of closing goes through the dialog's `close` event.
-export default function BookingDrawer({ room, date, start, minutes, onMinutes, onClose, onBooked, onConflict }) {
+export default function BookingDrawer({
+  room, date, start, minutes, initialAttendees, onMinutes, onClose, onBooked, onConflict,
+}) {
   const ref = useRef(null);
   const downOnBackdrop = useRef(false);
   // False once this drawer is closed, so a reply that lands later can't act on a newer drawer.
@@ -30,7 +33,7 @@ export default function BookingDrawer({ room, date, start, minutes, onMinutes, o
 
   const [values, setValues] = useState(() => {
     const me = remembered();
-    return { title: '', name: me.name, email: me.email, attendees: '1' };
+    return { title: '', name: me.name, email: me.email, attendees: String(initialAttendees ?? 1) };
   });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
@@ -135,7 +138,9 @@ export default function BookingDrawer({ room, date, start, minutes, onMinutes, o
       >
         <div className="drawer-head">
           <h2 id="drawer-title">New booking</h2>
-          <button type="button" className="btn" onClick={close}>Close</button>
+          <button type="button" className="btn btn-icon" aria-label="Close" onClick={close}>
+            <LuX size={16} aria-hidden="true" />
+          </button>
         </div>
 
         <dl className="facts">

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
+import { LuCalendarDays, LuCheck, LuListChecks } from 'react-icons/lu';
 
 // Layout: top bar, the page, and one toast at a time in a live region.
 export default function App() {
@@ -17,15 +18,16 @@ export default function App() {
       <header className="topbar">
         <span className="brand">GetMySlot</span>
         <nav className="nav" aria-label="Main">
-          <NavLink to="/" end>Schedule</NavLink>
-          <NavLink to="/my-bookings">My bookings</NavLink>
+          <NavLink to="/" end><LuCalendarDays size={16} aria-hidden="true" />Schedule</NavLink>
+          <NavLink to="/my-bookings"><LuListChecks size={16} aria-hidden="true" />My bookings</NavLink>
         </nav>
       </header>
       <main>
         <Outlet context={{ notify }} />
       </main>
       <div className="toast-region" role="status" aria-live="polite">
-        {toast && <p className="toast" key={toast.id}>{toast.text}</p>}
+        {/* Every toast so far reports a success. */}
+        {toast && <p className="toast" key={toast.id}><LuCheck size={16} aria-hidden="true" />{toast.text}</p>}
       </div>
     </>
   );
