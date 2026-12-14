@@ -2,3 +2,4 @@ node_modules/
 dist/
 .env
 docs/code0-log.md
+.claude/settings.local.json
