@@ -1,0 +1,400 @@
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  line-height: 1.4;
+}
+
+button, input { font: inherit; color: inherit; }
+a { color: inherit; }
+h1, h2, p { margin: 0; }
+
+.mono, time {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--booked); }
+.btn:disabled { cursor: default; }
+
+.btn-primary {
+  height: 40px;
+  padding: 0 16px;
+  border-color: var(--signal);
+  background: var(--signal);
+  color: var(--paper);
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--signal); text-decoration: underline; }
+
+/* 16px inline SVG arc (see BookingDrawer). The one continuous animation, because a spinner
+   was asked for; it stops under prefers-reduced-motion and "Booking…" carries the state. */
+.spinner { flex: none; animation: spin 700ms linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* ---------- Layout ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 56px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--ink);
+}
+.brand { font-size: var(--fs-16); font-weight: 700; }
+.nav { display: flex; gap: 24px; align-self: stretch; }
+.nav a {
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.nav a:hover { color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+main { padding: 24px; }
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+h1 { font-size: var(--fs-28); font-weight: 600; }
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--error);
+  border-bottom: 1px solid var(--error);
+  color: var(--error);
+}
+
+.empty { padding: 48px 0; border-top: 1px solid var(--rule); color: var(--muted); }
+.empty p + p { margin-top: 8px; }
+
+/* ---------- Schedule ---------- */
+.datebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.date-input {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+}
+.btn:disabled:not(.btn-primary) { border-color: var(--rule); color: var(--muted); background: transparent; }
+.note { margin-bottom: 16px; color: var(--muted); }
+
+.grid-scroll {
+  overflow: auto;
+  max-height: calc(100dvh - 180px);
+  border-top: 1px solid var(--ink);
+}
+.grid-inner { position: relative; width: max-content; }
+.grid {
+  table-layout: fixed;
+  width: calc(var(--room-w) + var(--slot-w) * var(--cols));
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.grid th, .grid td {
+  padding: 0;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  font-weight: inherit;
+  text-align: left;
+}
+.grid .hour-end { border-right-color: var(--muted); }
+
+.grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  width: var(--slot-w);
+  height: 32px;
+  padding: 0 6px;
+  border-bottom-color: var(--ink);
+  background: var(--paper);
+  font-size: var(--fs-12);
+}
+.grid thead th.half { color: var(--muted); }
+
+.grid .room-col {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  width: var(--room-w);
+  padding: 8px 12px;
+  border-right-color: var(--ink);
+  background: var(--paper);
+}
+.grid thead .room-col { z-index: 5; width: var(--room-w); }
+.room-name, .room-meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-name { font-weight: 600; }
+
+.cell { position: relative; height: var(--row-h); }
+.past { background: var(--past); }
+.closed { background-image: var(--hatch); }
+
+.slot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.slot span { opacity: 0; font-size: var(--fs-12); }
+.slot:hover span, .slot:focus-visible span { opacity: 1; }
+.slot:focus-visible { outline-offset: -2px; }
+.selected { background: var(--signal); }
+.selected .slot span { opacity: 1; color: var(--paper); }
+
+.grid .booked { /* .grid scope: `.grid td { padding: 0 }` would win otherwise */
+  padding: 0 6px; /* same inset as the time labels and "+ 10:00" */
+  overflow: hidden;
+  background: var(--booked);
+  transition: background-color var(--motion), color var(--motion);
+}
+.booked::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--ink);
+}
+/* Only script focuses these (tabindex=-1: the new booking, or the row after a clash).
+   Browsers often skip :focus-visible for script focus, so ring them on :focus. */
+.booked:focus, .grid .room-col:focus { outline: 2px solid var(--signal); outline-offset: -2px; }
+.b-title, .booked time { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.booked time { font-size: var(--fs-12); color: var(--muted); transition: color var(--motion); }
+.booked.highlight, .booked.highlight time { background: var(--ink); color: var(--paper); }
+
+.now-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--room-w) + var(--slot-w) * var(--at) - 1px);
+  z-index: 3;
+  width: 2px;
+  background: var(--signal);
+  pointer-events: none;
+}
+
+.skeleton { border-top: 1px solid var(--ink); }
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: var(--row-h);
+  padding: 0 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.skeleton-row span { height: 12px; background: var(--booked); }
+.skeleton-row span:first-child { width: 120px; }
+.skeleton-row span:last-child { flex: 1; max-width: 640px; }
+
+/* Phones: a narrower room column so more time slots fit. */
+@media (max-width: 600px) {
+  :root { --room-w: 112px; }
+  .grid .room-col { padding: 8px; }
+  .room-name { font-size: var(--fs-12); }
+}
+
+/* ---------- Drawer and dialogs ---------- */
+dialog { color: var(--ink); }
+dialog::backdrop { background: var(--scrim); }
+
+.drawer {
+  inset: 0 0 0 auto;
+  width: min(420px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--ink);
+  background: var(--paper);
+  box-shadow: -1px 0 0 var(--rule); /* the one hairline shadow */
+}
+.drawer[open] { animation: drawer-in var(--motion); }
+@keyframes drawer-in { from { opacity: 0; transform: translateX(24px); } }
+
+.drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+  padding: 24px;
+  overflow-y: auto;
+}
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+h2 { font-size: var(--fs-20); font-weight: 600; }
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.facts dd { margin: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.chips legend { padding: 0; margin-bottom: 8px; }
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.chip:has(input:checked) { background: var(--ink); color: var(--paper); }
+.chip:has(input:disabled) {
+  border-style: dashed;
+  color: var(--muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.chip:has(input:focus-visible) { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field input {
+  height: 36px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+}
+.field input[aria-invalid="true"] { border-bottom-color: var(--error); }
+.field-error { color: var(--error); font-size: var(--fs-12); }
+.form-error { color: var(--error); }
+
+.conflict {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 4px 0 4px 12px;
+  border-left: 2px solid var(--error);
+}
+
+.drawer-foot { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--rule); }
+
+.confirm {
+  width: min(400px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.confirm-body { display: flex; flex-direction: column; gap: 16px; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.confirm-actions .btn { height: 40px; }
+
+/* ---------- My bookings ---------- */
+h1:focus { outline: none; }
+.lookup { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; margin-bottom: 32px; }
+.lookup .field { width: min(320px, 100%); }
+.lookup .btn { height: 36px; margin-top: 21px; } /* lines up with the input under its label */
+
+.list-wrap { overflow-x: auto; }
+.list {
+  width: 100%;
+  min-width: 640px;
+  max-width: 960px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.list + .list { margin-top: 32px; }
+.list caption { padding-bottom: 8px; text-align: left; }
+.list caption h2 { font-size: var(--fs-16); }
+.list th, .list td { padding: 10px 12px 10px 0; text-align: left; vertical-align: middle; }
+.list th { padding-top: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--ink); font-weight: 600; }
+.list td { border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+.c-time { width: 120px; }
+.c-room { width: 200px; }
+.c-count { width: 110px; }
+.c-act { width: 96px; }
+.list .actions { padding-right: 0; text-align: right; }
+
+/* ---------- Toast ---------- */
+.toast-region {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 10;
+}
+.toast {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  animation: toast-in var(--motion);
+}
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- Motion off ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
