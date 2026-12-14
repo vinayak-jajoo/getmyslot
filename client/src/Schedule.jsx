@@ -166,21 +166,19 @@ export default function Schedule() {
   const isToday = date === today(now);
   const nowMin = minuteOfDay(now);
   const ready = !loading && !data.error && rooms.length > 0;
-  const slots = ready && finder.minutes ? findSlots(rooms, date, now, finder.minutes, findAttendees) : [];
+  // A search is active once attendees or a duration is set. With attendees only, any free
+  // cell in a big-enough room fits (at least 30 minutes); free cells that don't fit get a wash.
+  const searching = ready && (finder.minutes != null || findAttendees != null);
+  const slots = searching ? findSlots(rooms, date, now, finder.minutes ?? SLOT, findAttendees) : [];
   const fits = new Set(slots.map((s) => `${s.room._id}:${s.start}`));
-  const first = slots[0];
+  const matches = finder.minutes ? slots : [];
+  const shown = matches.slice(0, 3);
 
   let findText = '';
-  if (ready && finder.minutes) {
-    findText = first ? (
-      <>
-        <span className="mono">{slots.length}</span> {slots.length === 1 ? 'slot fits' : 'slots fit'} · first:{' '}
-        {first.room.name} <span className="mono">{fmtTime(first.start)}</span>
-      </>
-    ) : 'No slot fits on this day';
-  } else if (ready && findAttendees) {
-    findText = 'Pick a duration to see where it fits';
-  }
+  if (searching && !finder.minutes) findText = 'Pick a duration to see where it fits';
+  else if (searching) findText = matches.length ? count(matches.length, 'slot fits', 'slots fit') : 'No slot fits on this day';
+  // Read out with the first match, since the buttons themselves aren't announced.
+  const findSpoken = shown.length ? `${findText}. First: ${shown[0].room.name} ${fmtTime(shown[0].start)}` : findText;
 
   let body;
   if (loading) {
@@ -286,19 +284,22 @@ export default function Schedule() {
                       const fit = fits.has(`${room._id}:${cell.start}`);
                       const inGhost = ghostHere && cell.start >= ghostHere.start && cell.start < ghostHere.end;
                       const ghostFirst = inGhost && cell.start === ghostHere.start;
+                      const noFit = searching && !fit; // the selection and the hover preview win over its wash
                       // The range only fits as text when the preview spans more than one cell.
                       const text = ghostFirst && ghostHere.end - ghostHere.start > SLOT
                         ? fmtRange(ghostHere.start, ghostHere.end) : fmtTime(cell.start);
                       return (
                         <td
                           key={cell.start}
-                          className={`cell free${hourEnd}${selected ? ' selected' : ''}${fit ? ' fits' : ''}`
+                          className={`cell free${hourEnd}${selected ? ' selected' : ''}`
+                            + `${noFit && !selected && !inGhost ? ' no-fit' : ''}`
                             + `${inGhost ? ' ghost' : ''}${ghostFirst ? ' ghost-first' : ''}`}
                         >
                           <button
                             type="button"
                             className="slot"
-                            aria-label={`Book ${room.name} at ${fmtTime(cell.start)}${fit ? `, ${durationLabel(finder.minutes)} fits` : ''}`}
+                            aria-label={`Book ${room.name} at ${fmtTime(cell.start)}`
+                              + `${fit && finder.minutes ? `, ${durationLabel(finder.minutes)} fits` : ''}${noFit ? ', does not fit' : ''}`}
                             onClick={(e) => openDrawer(room, cell.start, e.currentTarget)}
                             onMouseEnter={() => preview(room, cell.start)}
                             onMouseLeave={() => setGhost(null)}
@@ -420,15 +421,28 @@ export default function Schedule() {
           <LuX {...icon} />Clear
         </button>
       </form>
-      <div className="finder-result">
-        {/* Always rendered so changes are announced. */}
-        <p aria-live="polite">{findText}</p>
-        {first && (
-          <button type="button" className="btn" onClick={(e) => openDrawer(first.room, first.start, e.currentTarget)}>
-            Book {first.room.name} <span className="mono">{fmtTime(first.start)}</span>
-          </button>
-        )}
-      </div>
+      {/* Always rendered (and takes no space) so changes are announced. */}
+      <p className="sr-only" aria-live="polite">{findSpoken}</p>
+      {searching && (
+        <div className="finder-result">
+          <p aria-hidden="true">{findText}</p>
+          {shown.length > 0 && (
+            <div className="finder-matches">
+              {shown.map((s) => (
+                <button
+                  key={`${s.room._id}:${s.start}`}
+                  type="button"
+                  className="btn"
+                  onClick={(e) => openDrawer(s.room, s.start, e.currentTarget)}
+                >
+                  {s.room.name} <span className="mono">{fmtTime(s.start)}</span>
+                </button>
+              ))}
+              {matches.length > 3 && <span className="finder-more">+{matches.length - 3} more</span>}
+            </div>
+          )}
+        </div>
+      )}
       {/* Always rendered, so screen readers announce when its text changes. Errors use role=alert. */}
       <p className="sr-only" role="status">
         {loading ? 'Loading schedule' : !data.error && `Schedule for ${fmtDate(date)} loaded`}

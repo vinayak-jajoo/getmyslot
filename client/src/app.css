@@ -188,9 +188,10 @@ h1 { font-size: var(--fs-28); font-weight: 600; }
   background: transparent;
 }
 .finder .chips legend { margin-bottom: 4px; }
-.finder-result { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 40px; margin-bottom: 12px; }
-/* Inset 1px so the 2px focus ring (at -2px) stays distinct. */
-.cell.fits { outline: 1px solid var(--signal); outline-offset: -5px; }
+.finder-result { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.cell.no-fit { background: var(--no-fit); }
+.finder-matches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.finder-more { color: var(--muted); }
 .too-small .room-name { color: var(--muted); }
 /* The other header lines are muted; this is what stands out. Wraps rather than truncates. */
 .too-tag { display: block; font-size: var(--fs-12); font-weight: 600; color: var(--ink); }
