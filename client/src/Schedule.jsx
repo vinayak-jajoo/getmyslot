@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router';
 import {
-  LuChevronLeft, LuChevronRight, LuCircleCheck, LuClock, LuDoorOpen, LuFlaskConical, LuSearch, LuUser, LuUsers, LuX,
+  LuChevronLeft, LuChevronRight, LuCircleCheck, LuClock, LuSearch, LuUser, LuUsers, LuX,
 } from 'react-icons/lu';
 import { getSchedule } from './api.js';
 import BookingDrawer from './BookingDrawer.jsx';
@@ -240,14 +240,13 @@ export default function Schedule() {
                   <tr key={room._id} className={tooSmall ? 'too-small' : undefined}>
                     <th scope="row" className="room-col" id={`room-${room._id}`} tabIndex={-1}>
                       <span className="room-name">{room.name}</span>
-                      {/* When too small, the type gives way so "too small" fits on the line. */}
-                      <span className="room-meta label">
-                        {!tooSmall && (room.type === 'lab' ? <LuFlaskConical {...icon} /> : <LuDoorOpen {...icon} />)}
-                        {!tooSmall && `${room.type} · `}
-                        <LuUsers {...icon} /><span className="mono">seats {room.capacity}</span>
-                        {tooSmall && <> · <span className="too-tag">too small</span></>}
+                      <span className="room-meta">
+                        {count(room.capacity, 'seat', 'seats')} · {room.type === 'lab' ? 'Lab' : 'Room'}
                       </span>
-                      {isToday && <RoomStatus room={room} nowMin={nowMin} />}
+                      {/* While find-a-slot is active, "too small" takes the status line. */}
+                      {tooSmall
+                        ? <span className="too-tag">Too small for {findAttendees}</span>
+                        : isToday && <RoomStatus room={room} nowMin={nowMin} />}
                     </th>
                     {cells.map((cell) => {
                       const hourEnd = endsOnHour(cell.start, cell.span) ? ' hour-end' : '';

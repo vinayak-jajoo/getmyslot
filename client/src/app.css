@@ -192,7 +192,8 @@ h1 { font-size: var(--fs-28); font-weight: 600; }
 /* Inset 1px so the 2px focus ring (at -2px) stays distinct. */
 .cell.fits { outline: 1px solid var(--signal); outline-offset: -5px; }
 .too-small .room-name { color: var(--muted); }
-.too-tag { color: var(--ink); } /* the meta line is already muted; this is what stands out */
+/* The other header lines are muted; this is what stands out. Wraps rather than truncates. */
+.too-tag { display: block; font-size: var(--fs-12); font-weight: 600; color: var(--ink); }
 
 .btn:disabled:not(.btn-primary) { border-color: var(--rule); color: var(--muted); background: transparent; }
 .note { margin-bottom: 16px; color: var(--muted); }
@@ -245,8 +246,8 @@ h1 { font-size: var(--fs-28); font-weight: 600; }
 .grid thead .room-col { z-index: 5; width: var(--room-w); }
 .room-name, .room-meta, .room-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .room-name { font-weight: 600; }
-.room-meta svg, .room-status svg { margin-right: 4px; vertical-align: -3px; }
-.room-status { color: var(--muted); font-size: var(--fs-12); }
+.room-status svg { margin-right: 4px; vertical-align: -3px; }
+.room-meta, .room-status { color: var(--muted); font-size: var(--fs-12); }
 
 .cell { position: relative; height: var(--row-h); }
 .past { background: var(--past); }
