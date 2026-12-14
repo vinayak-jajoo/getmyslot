@@ -361,10 +361,16 @@ h1 { font-size: var(--fs-28); font-weight: 600; }
 .skeleton-row span:last-child { flex: 1; max-width: 640px; }
 
 /* Phones: a narrower room column so more time slots fit. */
+.finder-toggle { display: none; }
+
 @media (max-width: 600px) {
   :root { --room-w: 112px; }
   .grid .room-col { padding: 6px 8px; }
   .room-name { font-size: var(--fs-12); }
+  /* Find a slot collapses behind its toggle; the toggle stands in for the bar's title. */
+  .finder-toggle { display: inline-flex; gap: 8px; margin-bottom: 12px; }
+  .finder:not(.open) { display: none; }
+  .finder-title { display: none; }
 }
 
 /* ---------- Drawer and dialogs ---------- */

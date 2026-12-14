@@ -74,11 +74,29 @@ export default function Schedule() {
   // A date change (e.g. the browser's Back button) closes the drawer for good,
   // and the date box follows changes made by the week strip and history.
   const dateInput = useRef(null);
+  const scrolledFor = useRef(null); // the date the grid was last auto-scrolled for
   useEffect(() => {
     setDrawer(null);
     setGhost(null);
+    scrolledFor.current = null;
     if (dateInput.current) dateInput.current.value = date;
   }, [date]);
+
+  // Find a slot collapses behind a toggle on phones (CSS shows the toggle there only).
+  const [finderOpen, setFinderOpen] = useState(false);
+
+  // Today: once the grid is shown, scroll it so the now line sits about an hour in from the
+  // room column. Once per visit to the day, so refreshes and the clock tick don't yank it back.
+  const gridScroll = useRef(null);
+  useEffect(() => {
+    const box = gridScroll.current;
+    const line = box?.querySelector('.now-line');
+    if (!line || scrolledFor.current === date) return;
+    scrolledFor.current = date;
+    const roomW = box.querySelector('thead .room-col').offsetWidth;
+    const slotW = box.querySelector('thead .time').offsetWidth;
+    box.scrollLeft = line.offsetLeft - roomW - 2 * slotW;
+  }, [data, date]);
 
   // The cell that opened the drawer is gone once booked: once the refreshed grid shows the
   // new booking, focus it and highlight it for 1.6 s.
@@ -177,7 +195,7 @@ export default function Schedule() {
     body = (
       <>
         {date < today(now) && <p className="note">Past date. Nothing can be booked.</p>}
-        <div className="grid-scroll">
+        <div className="grid-scroll" ref={gridScroll}>
           <div className="grid-inner">
             <table className="grid" style={{ '--cols': columns.length }}>
               <caption className="sr-only">Rooms on {fmtDate(date)}</caption>
@@ -332,7 +350,22 @@ export default function Schedule() {
         </div>
       </WeekStrip>
 
-      <form className="finder" role="search" aria-label="Find a slot" onSubmit={(e) => e.preventDefault()}>
+      <button
+        type="button"
+        className="btn finder-toggle"
+        aria-expanded={finderOpen}
+        aria-controls="finder"
+        onClick={() => setFinderOpen((o) => !o)}
+      >
+        <LuSearch {...icon} />Find a slot
+      </button>
+      <form
+        id="finder"
+        className={`finder${finderOpen ? ' open' : ''}`}
+        role="search"
+        aria-label="Find a slot"
+        onSubmit={(e) => e.preventDefault()}
+      >
         <span className="finder-title with-icon"><LuSearch {...icon} />Find a slot</span>
         <div className="finder-field">
           <label className="label" htmlFor="find-attendees">Attendees</label>
