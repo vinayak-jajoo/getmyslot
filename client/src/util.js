@@ -4,6 +4,7 @@
 export const SLOT = 30;
 export const DURATIONS = [30, 60, 90, 120]; // the server allows at most 120 minutes
 export const durationLabel = (m) => (m < 60 ? `${m}m` : `${m / 60}h`); // 30m, 1h, 1.5h, 2h
+export const people = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
 
 const pad = (n) => String(n).padStart(2, '0');
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -164,7 +165,7 @@ export function validateBooking({ title, name, email, attendees }, room) {
   };
   const n = Number(attendees);
   if (!/^\d+$/.test(attendees.trim()) || n < 1) errors.attendees = 'Must be a whole number of at least 1';
-  else if (n > room.capacity) errors.attendees = `At most ${room.capacity} people fit in ${room.name}`;
+  else if (n > room.capacity) errors.attendees = `${room.name} seats at most ${people(room.capacity)}`;
   return errors;
 }
 

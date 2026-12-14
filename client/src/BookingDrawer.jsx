@@ -95,7 +95,7 @@ export default function BookingDrawer({
     }
   }
 
-  const field = (name, label, props) => (
+  const field = (name, label, props, hint) => (
     <div className="field">
       <label className="label" htmlFor={`f-${name}`}>{label}</label>
       <input
@@ -105,9 +105,10 @@ export default function BookingDrawer({
         onChange={change(name)}
         onBlur={check(name)}
         aria-invalid={errors[name] ? true : undefined}
-        aria-describedby={errors[name] ? `e-${name}` : undefined}
+        aria-describedby={[hint && `h-${name}`, errors[name] && `e-${name}`].filter(Boolean).join(' ') || undefined}
         {...props}
       />
+      {hint && <p className="field-hint" id={`h-${name}`}>{hint}</p>}
       {errors[name] && <p className="field-error" id={`e-${name}`}>{errors[name]}</p>}
     </div>
   );
@@ -173,8 +174,8 @@ export default function BookingDrawer({
           ))}
         </fieldset>
 
-        {field('title', 'Title', { autoComplete: 'off' })}
-        {field('name', 'Name', { autoComplete: 'name' })}
+        {field('title', 'Purpose', { autoComplete: 'off' })}
+        {field('name', 'Booked by', { autoComplete: 'name' }, 'Your name, team or club')}
         {field('email', 'Email', { type: 'email', autoComplete: 'email' })}
         {field('attendees', `Attendees · max ${room.capacity}`, {
           type: 'number', min: 1, max: room.capacity, step: 1, inputMode: 'numeric',
@@ -183,7 +184,7 @@ export default function BookingDrawer({
         {conflict && (
           <div className="conflict" role="alert">
             <p>
-              {c ? <>Taken: {c.title} <span className="mono">{fmtRange(c.start, c.end)}</span></> : 'Slot changed. Try again.'}
+              {c ? <>Taken: {c.title} · {c.name} <span className="mono">{fmtRange(c.start, c.end)}</span></> : 'Slot changed. Try again.'}
             </p>
             {conflict.nextAvailable == null ? (
               <p>{date === today() ? 'No more free slots today' : 'No more free slots that day'}</p>

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addDays, daySummary, defaultMinutes, durationOptions, findSlots, fmtDate, fmtDayMonth, fmtLongDate, fmtWeekday,
-  gridRange, isDate, roomStatus, rowCells, validateBooking, weekDays,
+  gridRange, isDate, people, roomStatus, rowCells, validateBooking, weekDays,
 } from './util.js';
 
 const room = (extra) => ({ name: 'Room A', capacity: 4, openMinute: 540, closeMinute: 660, bookings: [], ...extra });
@@ -15,6 +15,12 @@ test('dates', () => {
   assert.equal(addDays('2026-03-01', -1), '2026-02-28');
   assert.equal(isDate('2026-12-14'), true);
   for (const bad of ['0002-12-14', '2026-02-30', '2026-1-5', '', null]) assert.equal(isDate(bad), false, String(bad));
+});
+
+test('people', () => {
+  assert.equal(people(1), '1 person');
+  assert.equal(people(0), '0 people');
+  assert.equal(people(12), '12 people');
 });
 
 test('gridRange spans earliest opening to latest closing', () => {
@@ -52,7 +58,8 @@ test('validateBooking uses the server messages', () => {
     email: 'Must be a valid email',
     attendees: 'Must be a whole number of at least 1',
   });
-  assert.equal(validateBooking({ ...ok, attendees: '5' }, room()).attendees, 'At most 4 people fit in Room A');
+  assert.equal(validateBooking({ ...ok, attendees: '5' }, room()).attendees, 'Room A seats at most 4 people');
+  assert.equal(validateBooking({ ...ok, attendees: '2' }, room({ capacity: 1 })).attendees, 'Room A seats at most 1 person');
   assert.equal(validateBooking({ ...ok, attendees: '0' }, room()).attendees, 'Must be a whole number of at least 1');
   // Like the server: a 1-letter TLD fails; an emoji counts as one character.
   assert.equal(validateBooking({ ...ok, email: 'ann@example.c' }, room()).email, 'Must be a valid email');

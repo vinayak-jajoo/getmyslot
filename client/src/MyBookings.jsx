@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { LuCalendarX } from 'react-icons/lu';
 import { cancelBooking, getMyBookings } from './api.js';
-import { fmtDate, fmtRange, remember, remembered } from './util.js';
+import { fmtDate, fmtRange, people, remember, remembered } from './util.js';
 
 // Bookings arrive sorted by date then start; group consecutive ones by date.
 function byDate(bookings) {
@@ -144,7 +144,7 @@ export default function MyBookings() {
                 <tr>
                   <th scope="col" className="label">Time</th>
                   <th scope="col" className="label">Room</th>
-                  <th scope="col" className="label">Title</th>
+                  <th scope="col" className="label">Purpose · Booked by</th>
                   <th scope="col" className="label">Attendees</th>
                   <th scope="col"><span className="sr-only">Actions</span></th>
                 </tr>
@@ -154,8 +154,8 @@ export default function MyBookings() {
                   <tr key={b.id}>
                     <td className="mono">{fmtRange(b.start, b.end)}</td>
                     <td>{b.resourceName}</td>
-                    <td>{b.title}</td>
-                    <td className="mono">{b.attendees}</td>
+                    <td>{b.title} · {b.name}</td>
+                    <td>{people(b.attendees)}</td>
                     <td className="actions">
                       <button
                         type="button"

@@ -453,6 +453,7 @@ h2 { font-size: var(--fs-20); font-weight: 600; }
 }
 .field input[aria-invalid="true"] { border-bottom-color: var(--error); }
 .field-error { color: var(--error); font-size: var(--fs-12); }
+.field-hint { color: var(--muted); font-size: var(--fs-12); }
 .form-error { color: var(--error); }
 
 .conflict {

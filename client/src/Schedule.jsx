@@ -8,7 +8,7 @@ import BookingDrawer from './BookingDrawer.jsx';
 import WeekStrip from './WeekStrip.jsx';
 import {
   DURATIONS, SLOT, addDays, daySummary, defaultMinutes, durationLabel, findSlots, fmtDate, fmtLongDate, fmtRange, fmtTime,
-  fmtWeekday, gridRange, isDate, minuteOfDay, roomStatus, rowCells, today,
+  fmtWeekday, gridRange, isDate, minuteOfDay, people, roomStatus, rowCells, today,
 } from './util.js';
 
 const icon = { size: 16, 'aria-hidden': true };
@@ -270,9 +270,9 @@ export default function Schedule() {
                             }}
                             onBlur={hideTip}
                           >
-                            <span className="b-title">{b.title}</span>
+                            <span className="b-title">{b.title} · {b.name}</span>
                             <time className="mono">{fmtRange(b.start, b.end)}</time>
-                            <span className="b-meta">{b.name} · <span className="mono">{b.attendees}</span> people</span>
+                            <span className="b-meta">{people(b.attendees)}</span>
                           </td>
                         );
                       }
@@ -447,7 +447,7 @@ export default function Schedule() {
           <p className="pop-title">{tip.booking.title}</p>
           <p><LuClock {...icon} /><span className="mono">{fmtRange(tip.booking.start, tip.booking.end)}</span></p>
           <p><LuUser {...icon} />{tip.booking.name}</p>
-          <p><LuUsers {...icon} /><span><span className="mono">{tip.booking.attendees}</span> people</span></p>
+          <p><LuUsers {...icon} /><span>{people(tip.booking.attendees)}</span></p>
         </div>
       )}
       {drawerRoom && (
