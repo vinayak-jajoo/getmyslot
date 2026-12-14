@@ -20,6 +20,8 @@ export default function App() {
         <nav className="nav" aria-label="Main">
           <NavLink to="/" end><LuCalendarDays size={16} aria-hidden="true" />Schedule</NavLink>
           <NavLink to="/my-bookings"><LuListChecks size={16} aria-hidden="true" />My bookings</NavLink>
+          {/* No icon: the icon set is limited to the places the design names. */}
+          <NavLink to="/rooms">Rooms</NavLink>
         </nav>
       </header>
       <main>

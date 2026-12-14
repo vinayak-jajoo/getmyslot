@@ -444,7 +444,7 @@ h2 { font-size: var(--fs-20); font-weight: 600; }
 .chip:has(input:focus-visible) { outline: 2px solid var(--signal); outline-offset: 2px; }
 
 .field { display: flex; flex-direction: column; gap: 4px; }
-.field input {
+.field input, .field select {
   height: 36px;
   padding: 0 2px;
   border: 0;
@@ -452,7 +452,7 @@ h2 { font-size: var(--fs-20); font-weight: 600; }
   border-radius: 0;
   background: transparent;
 }
-.field input[aria-invalid="true"] { border-bottom-color: var(--error); }
+.field [aria-invalid="true"] { border-bottom-color: var(--error); }
 .field-error { color: var(--error); font-size: var(--fs-12); }
 .field-hint { color: var(--muted); font-size: var(--fs-12); }
 .form-error { color: var(--error); }
@@ -504,6 +504,11 @@ h1:focus { outline: none; }
 .c-count { width: 110px; }
 .c-act { width: 96px; }
 .list .actions { padding-right: 0; text-align: right; }
+
+/* ---------- Rooms ---------- */
+.rooms-list { min-width: 480px; max-width: 720px; }
+.room-form { display: flex; flex-direction: column; gap: 16px; max-width: 720px; margin-top: 40px; }
+.room-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px 24px; }
 
 /* ---------- Toast ---------- */
 .toast-region {
