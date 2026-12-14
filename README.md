@@ -111,7 +111,7 @@ This starts the API on http://localhost:5050 and the client on http://localhost:
 npm test
 ```
 
-This runs **76 server tests** (Jest + Supertest against `MONGO_URI_TEST`, including the concurrency and admin-key tests) and **12 client tests** (`node --test client/src/util.test.js`). MongoDB must be running. The tests set their own `ADMIN_KEY`.
+This runs **77 server tests** (Jest + Supertest against `MONGO_URI_TEST`, including the concurrency and admin-key tests) and **12 client tests** (`node --test client/src/util.test.js`). MongoDB must be running. The tests set their own `ADMIN_KEY`.
 
 ## API
 
@@ -130,11 +130,12 @@ Times are whole minutes from midnight on a 30-minute grid. A booking lasts at mo
 
 | | |
 |---|---|
-| ![Schedule](docs/screenshots/schedule.png) | ![Hover preview](docs/screenshots/hover-preview.png) |
-| ![Booking validation](docs/screenshots/drawer-validation.png) | ![Conflict](docs/screenshots/conflict.png) |
-| ![My bookings](docs/screenshots/my-bookings.png) | |
+| ![Schedule](docs/screenshots/schedule.png) | ![Find a slot](docs/screenshots/find-a-slot.png) |
+| ![Rooms](docs/screenshots/rooms.png) | ![Phone](docs/screenshots/phone.png) |
+| ![Hover preview](docs/screenshots/hover-preview.png) | ![Booking validation](docs/screenshots/drawer-validation.png) |
+| ![Conflict](docs/screenshots/conflict.png) | ![My bookings](docs/screenshots/my-bookings.png) |
 
-The files in `docs/screenshots/` are `schedule.png`, `hover-preview.png`, `drawer-validation.png`, `conflict.png` and `my-bookings.png`. They were taken before steps 2–8 of the latest round: the neutral wording, the decluttered room header, the find-a-slot wash and matches, and the week strip's free hours with Jump to date. The Rooms page has no screenshot yet.
+The schedule, find-a-slot, Rooms and phone shots show the current build. The hover, drawer, conflict and My bookings shots are from the first client build; those flows work the same way, but the wording in them is older.
 
 ## Design decisions
 
