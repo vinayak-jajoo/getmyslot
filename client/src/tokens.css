@@ -4,7 +4,8 @@
   --ink: #1A1A1A;
   --rule: #D9D5CC;
   --muted: #6B675E;
-  --signal: #C2410C; /* only: now line, primary buttons, selected cell, focus ring */
+  --signal: #C2410C; /* only: now line, primary buttons, selected cell, focus ring,
+                        today in the week strip, find-a-slot outlines, the legend's Now sample */
   --booked: #ECE8DF;
   --error: #B42318;
   --scrim: rgb(26 26 26 / 0.12); /* ink, behind open dialogs */
@@ -24,5 +25,5 @@
 
   --room-w: 200px;
   --slot-w: 64px;
-  --row-h: 56px;
+  --row-h: 64px;
 }
