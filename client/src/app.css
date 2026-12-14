@@ -365,6 +365,10 @@ h1 { font-size: var(--fs-28); font-weight: 600; }
 
 @media (max-width: 600px) {
   :root { --room-w: 112px; }
+  .topbar { gap: 16px; padding: 0 16px; }
+  .nav { gap: 16px; }
+  .nav a { white-space: nowrap; }
+  .nav a svg { display: none; }
   .grid .room-col { padding: 6px 8px; }
   .room-name { font-size: var(--fs-12); }
   /* Find a slot collapses behind its toggle; the toggle stands in for the bar's title. */
