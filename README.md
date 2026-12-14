@@ -16,12 +16,14 @@ GetMySlot is one page that shows every room's day as a timetable. Anyone can pic
 
 ## Features
 
-- **Day schedule:** a timetable of every room, in 30-minute columns. Booked, past and closed time is marked, and an orange line shows the current time.
-- **Week strip:** Monday to Sunday with the number of bookings each day, plus previous/next week.
-- **Room status (today):** "Free now · until 13:00", "In use · free at 11:00" or "Closed now".
-- **Find a slot:** enter how many people and how long. Rooms that are too small are dimmed, the free start times that fit are marked, and the first match opens the booking form already filled in.
+- **Day schedule:** a timetable of every room, in 30-minute columns. Booked, past and closed time is marked, and an orange line shows the current time. On today, the grid opens scrolled so the current time sits about an hour in.
+- **Bookings in plain words:** each block shows "Purpose · Booked by", the time and "1 person" / "N people". "Booked by" can be a name, team or club.
+- **Room headers:** the name, "20 seats · Lab", and today's status: "Free now · until 13:00", "In use · free at 11:00" or "Closed now".
+- **Week strip:** Monday to Sunday, each day with its free bookable hours ("9h free"). It has previous/next week, a "Jump to date" input and Today.
+- **Find a slot:** enter how many people and how long. Free cells that don't fit get a muted wash, rooms that are too small say "Too small for N", and the first three matches are buttons that open the booking form already filled in ("+N more" for the rest). On phones it folds behind a "Find a slot" toggle.
 - **Booking form:** a side drawer with per-field validation. A clash shows who has the slot and offers the next free start.
 - **My bookings:** your upcoming bookings, found by email, each with Cancel. Only the email that booked can cancel.
+- **Rooms (admin):** `/rooms` lists every room (type, capacity, hours) and has an Add room form. Adding a room needs the admin key, which is kept for the browser tab only.
 - **Day summary and legend** below the grid.
 - **Accessible:** real table semantics, keyboard navigation, visible focus, live regions for status and errors, and contrast-checked colours.
 
@@ -41,13 +43,14 @@ client/  (Vite dev server, proxies /api → :5050)
   src/WeekStrip.jsx      Mon–Sun navigation
   src/BookingDrawer.jsx  booking form in a <dialog>
   src/MyBookings.jsx     bookings by email, cancel
+  src/Rooms.jsx          room list, Add room (admin key)
   src/util.js            pure helpers (time maths, slot finding), unit-tested
 server/
   routes/index.js        routes + express-validator chains
   controllers/           resources, bookings
   services/availability.js  pure booking rules (30-min grid, max 2 h, past, next free start)
   models/                Resource, DaySchedule
-  middleware/            validation → 400, error handler → { error, details }
+  middleware/            admin key → 401, validation → 400, error handler → { error, details }
 ```
 
 ### Race-free booking without transactions
@@ -73,7 +76,7 @@ Requirements: **Node 20.19+** and **Docker** (for MongoDB).
 # 1. MongoDB
 docker run -d --name getmyslot-mongo -p 27017:27017 mongo:8
 
-# 2. Server config
+# 2. Server config (then set ADMIN_KEY in server/.env to a long random value)
 cp server/.env.example server/.env
 
 # 3. Install root, server and client (a postinstall runs the other two)
@@ -83,7 +86,16 @@ npm install
 npm --prefix server run seed
 ```
 
-`server/.env` keys: `PORT` (default 5050), `MONGO_URI`, `MONGO_URI_TEST`. The test database name must end in `_test`, because the tests drop it.
+`server/.env` keys:
+
+| Key | Purpose |
+|-----|---------|
+| `PORT` | API port (default 5050) |
+| `MONGO_URI` | the app's database |
+| `MONGO_URI_TEST` | the test database; its name must end in `_test`, because the tests drop it |
+| `ADMIN_KEY` | the key needed to add rooms (header `x-admin-key`, or the Admin key field on the Rooms page). If it isn't set, nobody can add rooms. |
+
+The seed script (`npm --prefix server run seed`) writes rooms directly to the database, so it doesn't need the key.
 
 ## Run
 
@@ -99,14 +111,14 @@ This starts the API on http://localhost:5050 and the client on http://localhost:
 npm test
 ```
 
-This runs **73 server tests** (Jest + Supertest against `MONGO_URI_TEST`, including the concurrency tests) and **11 client tests** (`node --test client/src/util.test.js`). MongoDB must be running.
+This runs **76 server tests** (Jest + Supertest against `MONGO_URI_TEST`, including the concurrency and admin-key tests) and **12 client tests** (`node --test client/src/util.test.js`). MongoDB must be running. The tests set their own `ADMIN_KEY`.
 
 ## API
 
 | Method | Path | Body / query | Responses |
 |--------|------|--------------|-----------|
 | GET    | `/api/resources` | – | 200 rooms sorted by name |
-| POST   | `/api/resources` | `{ name, type: room\|lab, capacity, openMinute?, closeMinute? }` | 201, 400 `{ details }`, 409 duplicate name |
+| POST   | `/api/resources` | header `x-admin-key`; `{ name, type: room\|lab, capacity, openMinute?, closeMinute? }` | 201, 400 `{ details }`, 401 `{ error: 'Admin key required' }`, 409 duplicate name |
 | GET    | `/api/schedule` | `?date=YYYY-MM-DD` | 200 every room with that day's bookings (no emails) |
 | POST   | `/api/bookings` | `{ resourceId, date, start, end, attendees, email, title, name }` | 201, 400 `{ details }`, 404 room, 409 `{ conflict, nextAvailable }` |
 | GET    | `/api/bookings` | `?email=` | 200 that person's bookings that haven't ended |
@@ -122,6 +134,8 @@ Times are whole minutes from midnight on a 30-minute grid. A booking lasts at mo
 | ![Booking validation](docs/screenshots/drawer-validation.png) | ![Conflict](docs/screenshots/conflict.png) |
 | ![My bookings](docs/screenshots/my-bookings.png) | |
 
+The files in `docs/screenshots/` are `schedule.png`, `hover-preview.png`, `drawer-validation.png`, `conflict.png` and `my-bookings.png`. They were taken before steps 2–8 of the latest round: the neutral wording, the decluttered room header, the find-a-slot wash and matches, and the week strip's free hours with Jump to date. The Rooms page has no screenshot yet.
+
 ## Design decisions
 
 - **One document per room per day:** this makes the overlap check a single atomic write (see above) and makes the day grid one query.
@@ -136,7 +150,7 @@ Times are whole minutes from midnight on a 30-minute grid. A booking lasts at mo
 - **One time zone**, the server's.
 - **No recurring bookings, no editing** (cancel and rebook instead).
 - **No indexes on `bookings.email` / `bookings._id`.** Listing and cancelling scan day documents. Add multikey indexes when volume grows.
-- **No rooms admin UI.** Rooms come from the seed script or `POST /api/resources`.
+- **One shared admin key, not admin accounts.** Whoever has `ADMIN_KEY` can add rooms. There's no editing or removing rooms yet, and no audit of who added what.
 
 ## AI development experience (Code0)
 
